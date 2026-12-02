@@ -6,4 +6,5 @@
  */
 #define LIMINE_RQ_FAILED 1
 #define ENTRY_TWICE 2
+#define NO_MEMORY 3
 _Noreturn void HaRecover(uint8_t status);
