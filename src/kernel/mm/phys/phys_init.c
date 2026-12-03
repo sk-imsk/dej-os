@@ -7,17 +7,14 @@
 #include <dej/string.h>
 #include <dej/bitmap.h>
 #include "phys_generic.h"
-
-#define PAGE_SIZE KiB(4)
-#define PAGE_NOUSE one
-#define PAGE_USEABLE zero
+#include "bmp.h"
 typedef uint64_t RawMemoryHandle;
 
 
 static const char mod[] = "Memory";
 
-static uint8_t * pm_bitmap = nullptr ;
-static uint64_t pm_bitmap_size  = zero;
+uint8_t * pm_bitmap = nullptr ;
+uint64_t pm_bitmap_size  = zero;
 
 
 

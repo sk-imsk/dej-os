@@ -3,13 +3,13 @@ static inline __attribute__((noreturn)) void cpu_stop(void){
 }
 
 static inline void yeild_cpu(void){
-    __asm__ volatile ("pause");
+    __asm__ volatile ("pause" ::: "memory");
 }
 
 static inline void cpu_stop_interrupts(void){
-    __asm__ volatile ("cli");
+    __asm__ volatile ("cli" ::: "memory");
 }
 
 static inline void cpu_enable_interrupts(void){
-    __asm__ volatile ("sti");
+    __asm__ volatile ("sti" ::: "memory");
 }
