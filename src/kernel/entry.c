@@ -6,6 +6,7 @@
 #include <dej/log.h>
 #include <dej/numbers.h>
 #include "mm/generic.h"
+#include "mm/phys/phys_alloc.h"
 
 static const char mod[] = "boot";
 
@@ -76,6 +77,8 @@ void kentry(void) {
 	early_strlog(mod, "Kernel entered");
 
 	early_mm_init(memmap_request.response, hhdm_request.response);
+
+
 
 	cpu_enable_interrupts();
 

@@ -39,14 +39,16 @@ static inline bool bitmap_get_bit(const uint8_t *map, size_t n) {
 
 static inline int64_t bitmap_get_next(const uint8_t *map, size_t total_bits, bool a) {
     size_t total_bytes = (total_bits + 7) / 8;
-    uint8_t target_byte_val = a ? 0xFF : 0x00;
+
+    // Skip fully packed bytes (0xFF) when looking for 0,
+    // or completely empty bytes (0x00) when looking for 1.
+    uint8_t skip_byte_val = a ? 0x00 : 0xFF;
 
     for (size_t i = 0; i < total_bytes; i++) {
         uint8_t byte = map[i];
 
-        // If the byte isn't fully packed, it contains our target bit
-        if (byte != target_byte_val) {
-            // If looking for 0, invert bits so 0s become trailing 1s. If looking for 1, use byte as-is.
+        if (byte != skip_byte_val) {
+            // If looking for 0, invert bits so 0s become 1s. If looking for 1, use byte as-is.
             uint8_t check_byte = a ? byte : ~byte;
             int bit_offset = __builtin_ctz((unsigned int)check_byte);
             size_t bit_index = (i * 8) + bit_offset;
