@@ -30,5 +30,13 @@ PhysicalAddress AllocPage(void){
 
 
 void FreePage(PhysicalAddress free){
+	if (free == 0) return;
+	uint64_t flags;
+	AquireSpinlockIrqsave(&mem_lock, &flags);
+
 	bitmap_clear_bit(pm_bitmap, free / PAGE_SIZE);
+
+	ReleaseSpinlockIrqrestore(&mem_lock, flags);
+
+	return;
 }
