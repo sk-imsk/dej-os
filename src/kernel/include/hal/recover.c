@@ -3,5 +3,5 @@
 
 _Noreturn void HaRecover(uint8_t status){
 	(void)status;
-	while (1) cpu_stop();
+	while (true) cpu_stop();
 }

@@ -13,7 +13,7 @@ static const char mod[] = "boot";
 #define limine_request __attribute__((used, section(".limine_requests")))
 
 limine_request
-volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
+volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(six);
 
 limine_request
 volatile struct limine_mp_request mp_request = {

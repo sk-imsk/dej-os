@@ -1,12 +1,13 @@
 #include <dej/kernel.h>
 #include <dej/lock.h>
+#include <dej/numbers.h>
 #include <stdarg.h>
 #include "../hal/early.h"
 
 /*
 static lock_t logs_lock = {
 	.held = false,
-	.holding_cpu = -1
+	.holding_cpu = negative_one
 };
 */
 
@@ -20,8 +21,8 @@ static void _early_logs(const char *c){
 const char g_HexChars[] = "0123456789abcdef";
 static void early_vlogf_unsigned(unsigned long long number, int radix)
 {
-    char buffer[32];
-    int pos = 0;
+    char buffer[thirty_two];
+    int pos = zero;
 
     // convert number to ASCII
     do
@@ -29,16 +30,16 @@ static void early_vlogf_unsigned(unsigned long long number, int radix)
         unsigned long long rem = number % radix;
         number /= radix;
         buffer[pos++] = g_HexChars[rem];
-    } while (number > 0);
+    } while (number > zero);
 
     // print number in reverse order
-    while (--pos >= 0)
+    while (--pos >= zero)
         e_logc(buffer[pos]);
 }
 
 void early_vlogf_signed(long long number, int radix)
 {
-    if (number < 0)
+    if (number < zero)
     {
         e_logc('-');
         early_vlogf_unsigned(-number, radix);
@@ -46,17 +47,17 @@ void early_vlogf_signed(long long number, int radix)
     else early_vlogf_unsigned(number, radix);
 }
 
-#define LOGF_STATE_NORMAL         0
-#define LOGF_STATE_LENGTH         1
-#define LOGF_STATE_LENGTH_SHORT   2
-#define LOGF_STATE_LENGTH_LONG    3
-#define LOGF_STATE_SPEC           4
+#define LOGF_STATE_NORMAL         zero
+#define LOGF_STATE_LENGTH         one
+#define LOGF_STATE_LENGTH_SHORT   two
+#define LOGF_STATE_LENGTH_LONG    three
+#define LOGF_STATE_SPEC           four
 
-#define LOGF_LENGTH_DEFAULT       0
-#define LOGF_LENGTH_SHORT_SHORT   1
-#define LOGF_LENGTH_SHORT         2
-#define LOGF_LENGTH_LONG          3
-#define LOGF_LENGTH_LONG_LONG     4
+#define LOGF_LENGTH_DEFAULT       zero
+#define LOGF_LENGTH_SHORT_SHORT   one
+#define LOGF_LENGTH_SHORT         two
+#define LOGF_LENGTH_LONG          three
+#define LOGF_LENGTH_LONG_LONG     four
 
 
 
@@ -65,7 +66,7 @@ void early_vlog(const char * fmt, va_list args){
 
     int state = LOGF_STATE_NORMAL;
     int length = LOGF_LENGTH_DEFAULT;
-    int radix = 10;
+    int radix = ten;
     bool sign = false;
     bool number = false;
 
@@ -129,18 +130,18 @@ void early_vlog(const char * fmt, va_list args){
                                 break;
 
                     case 'd':
-                    case 'i':   radix = 10; sign = true; number = true;
+                    case 'i':   radix = ten; sign = true; number = true;
                                 break;
 
-                    case 'u':   radix = 10; sign = false; number = true;
+                    case 'u':   radix = ten; sign = false; number = true;
                                 break;
 
                     case 'X':
                     case 'x':
-                    case 'p':   radix = 16; sign = false; number = true;
+                    case 'p':   radix = sixteen; sign = false; number = true;
                                 break;
 
-                    case 'o':   radix = 8; sign = false; number = true;
+                    case 'o':   radix = eight; sign = false; number = true;
                                 break;
 
                     // ignore invalid spec
@@ -186,7 +187,7 @@ void early_vlog(const char * fmt, va_list args){
                 // reset state
                 state = LOGF_STATE_NORMAL;
                 length = LOGF_LENGTH_DEFAULT;
-                radix = 10;
+                radix = ten;
                 sign = false;
                 number = false;
                 break;
