@@ -20,7 +20,7 @@ uint64_t pm_bitmap_size  = zero;
 
 // size is in bits not bytes bro
 static size_t GetBitmapSize(struct limine_memmap_response *m){
-	uint64_t t = 0;
+	uint64_t t = zero;
 
 	for (uint64_t i = zero; i < m->entry_count; i++){
 		struct limine_memmap_entry *e = m->entries[i];
@@ -33,12 +33,12 @@ static size_t GetBitmapSize(struct limine_memmap_response *m){
 			}
 	}
 
-	return align_up(t / PAGE_SIZE, 8);
+	return align_up(t / PAGE_SIZE, eight);
 }
 
 static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, size_t s) {
-	size_t needed_size = s / 8;
-	RawMemoryHandle ret = 0;
+	size_t needed_size = s / eight;
+	RawMemoryHandle ret = zero;
 
 	for (uint64_t i = zero; i < m->entry_count; i++) {
 		struct limine_memmap_entry *e = m->entries[i];
@@ -52,7 +52,7 @@ static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, si
 		}
 	}
 
-	if (ret == 0){
+	if (ret == zero){
 		early_fstrlog(mod, "No available contigious memory block that the memory bitmap size %u can be allocated to", needed_size);
 		HaRecover(NO_MEMORY);
 	}
@@ -60,11 +60,11 @@ static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, si
 }
 
 static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
-	if (size == 0){
+	if (size == zero){
 		HaRecover(zero);
 	}
 
-	for (uint64_t i = 0; i < m->entry_count; i++){
+	for (uint64_t i = zero; i < m->entry_count; i++){
 		struct limine_memmap_entry *e = m->entries[i];
 
 		switch (e->type){
@@ -72,7 +72,7 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 				early_fstrlog(mod, "Bad memory at 0x%x-0x%x", e->base, e->base + e->length);
 			}
 			case LIMINE_MEMMAP_USABLE: {
-				for (uint64_t off = 0; off < e->length; off += KiB(4)){
+				for (uint64_t off = zero; off < e->length; off += KiB(4)){
 					RawMemoryHandle addr = e->base + off;
 					uint64_t page_index = addr / KiB(4);
 
@@ -82,7 +82,7 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 		}
 	}
 
-	bitmap_set_bit(pm_bitmap, 0);
+	bitmap_set_bit(pm_bitmap, zero);
 }
 
 static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_response *hhdm){
@@ -90,7 +90,7 @@ static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_
 	size_t bitmp_size = GetBitmapSize(m);
 
 	RawMemoryHandle bitmap_loc = AllocateBitmapMemory(m, bitmp_size);
-	pm_bitmap_size = bitmp_size / 8;		// to convert to byte
+	pm_bitmap_size = bitmp_size / eight;		// to convert to byte
 	pm_bitmap = (void *)(bitmap_loc + hhdm->offset);
 
 	clear_bitmap(pm_bitmap, pm_bitmap_size, true);

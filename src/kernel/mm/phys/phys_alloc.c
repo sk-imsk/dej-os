@@ -9,16 +9,16 @@
 static const char mod[] = "Memory";
 static lock_t mem_lock = {
 	.held = false,
-	.holding_cpu = -1
+	.holding_cpu = negative_one
 };
 
 PhysicalAddress AllocPage(void){
-	PhysicalAddress ret = 0;
+	PhysicalAddress ret = zero;
 	uint64_t flags;
 	AquireSpinlockIrqsave(&mem_lock, &flags);
 
 	int64_t a = bitmap_get_next(pm_bitmap, pm_bitmap_size, PAGE_USEABLE);
-	if (a < 0){
+	if (a < zero){
 		early_strlog(mod, "System is out of memory");
 		goto exit;
 	}
@@ -32,7 +32,7 @@ exit:
 
 
 void FreePage(PhysicalAddress free){
-	if (free == 0) return;
+	if (free == zero) return;
 	uint64_t flags;
 	AquireSpinlockIrqsave(&mem_lock, &flags);
 
