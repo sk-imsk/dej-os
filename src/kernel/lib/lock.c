@@ -1,4 +1,4 @@
-#include <dej/lock.h">
+#include <dej/lock.h>
 #include <dej/cpu.h>
 #include <dej/numbers.h>
 
