@@ -61,6 +61,9 @@ void check_limine_good(void){
 	if (!hhdm_request.response){
 		HaRecover(LIMINE_RQ_FAILED);
 	}
+	if (!mp_request.response){
+	    HaRecover(LIMINE_RQ_FAILED);
+	}
 }
 
 extern void kmain(void);
