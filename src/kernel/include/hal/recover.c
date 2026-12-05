@@ -1,4 +1,4 @@
-#include "panic.h"
+#include "recover.h"
 #include <dej/cpu.h>
 #include <dej/numbers.h>
 #include <dej/log.h>
