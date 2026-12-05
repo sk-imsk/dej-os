@@ -14,7 +14,7 @@
 #define GB(n) (MB(n) * 1024ull)
 #define PB(n)  (TB(n) * 1024ull)
 
-typedef int64_t ssize_t;       // bc for some reason ssize_t is posix only
+typedef int64_t ssize_t;       // bc for some reason ssize_t is posix only (but i have it)
 
 
 #define align_up(address, align) __builtin_align_up((address), (align))
