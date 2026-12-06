@@ -45,3 +45,14 @@ int memcmp(const void *s1, const void *s2, size_t n) {
     }
     return one;
 }
+
+size_t strlen(const char *s){
+    const char *p = s;
+    while (*p++);
+    return p - s - one;
+}
+size_t strnlen(const char *s, size_t size){
+    const char *p = s;
+    while (size-- && *p) p++;
+    return p - s;
+}

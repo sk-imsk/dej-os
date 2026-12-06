@@ -1,18 +1,16 @@
-#include "lock.h"
+#include <dej/lock.h>
 #include <dej/cpu.h>
 #include <dej/numbers.h>
 
-
 static inline uint64_t read_rflags(void){
-	uint64_t rflags;
-	__asm__ volatile (
-    "mov %[val], %[target]"
-    : [target] "=r"(rflags)
-    : [val] "i"(zero)
-	);
-	return rflags;
+    uint64_t rflags;
+    __asm__ volatile (
+        "pushfq\n\t"
+        "popq %[target]"
+        : [target] "=r"(rflags)
+    );
+    return rflags;
 }
-
 void aquire_spinlock(spinlock_t *l){
 	int curr_cpu = zero;
 

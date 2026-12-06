@@ -70,6 +70,7 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 		switch (e->type){
 			case LIMINE_MEMMAP_BAD_MEMORY: {
 				early_fstrlog(mod, "Bad memory at 0x%x-0x%x", e->base, e->base + e->length);
+				break;
 			}
 			case LIMINE_MEMMAP_USABLE: {
 				for (uint64_t off = zero; off < e->length; off += KiB(four)){
@@ -77,6 +78,7 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 					uint64_t page_index = addr / KiB(four);
 
 					bitmap_clear_bit(pm_bitmap, page_index);
+					break;
 				}
 			}
 		}

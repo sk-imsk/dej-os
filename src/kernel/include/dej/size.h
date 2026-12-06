@@ -23,7 +23,7 @@
 #define ZB(n)  (EB(n) * 1000ull)
 #define YB(n)  (ZB(n) * 1000ull)
 
-typedef int64_t ssize_t;       // bc for some reason ssize_t is posix only
+typedef int64_t ssize_t;       // bc for some reason ssize_t is posix only (but i have it)
 
 
 #define align_up(address, align) __builtin_align_up((address), (align))
