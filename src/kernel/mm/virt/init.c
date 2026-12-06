@@ -30,7 +30,7 @@ void virtual_init(struct limine_hhdm_response * hhdm, struct limine_executable_a
 	uint64_t kernel_size = __kernel_end - __kernel_start;
 	for (uint64_t offset = 0; offset < kernel_size; offset += KiB(4)){
 		if (!HaMapPage(&kernel_as, kaddr->virtual_base + offset, kaddr->physical_base + offset, HAL_MMU_READ | HAL_MMU_WRITE | HAL_MMU_EXEC)){
-			early_strlog(mod, "Hey HaMapPage failed");
+			early_strlog(mod, "Failed to map kernel into virtual memory");
 			HaRecover(NO_MEMORY);
 		}
 	}

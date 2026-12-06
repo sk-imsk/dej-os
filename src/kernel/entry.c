@@ -86,8 +86,6 @@ void kentry(void) {
 
 
 	early_strlog(mod, "Kernel entered");
-
-
 	early_mm_init(memmap_request.response, hhdm_request.response, exec_request.response);
 
 

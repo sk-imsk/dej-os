@@ -8,6 +8,8 @@
 #include <dej/bitmap.h>
 #include "phys_generic.h"
 #include "bmp.h"
+
+#include <dej/log.h>
 typedef uint64_t RawMemoryHandle;
 
 
@@ -78,8 +80,8 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 					uint64_t page_index = addr / KiB(four);
 
 					bitmap_clear_bit(pm_bitmap, page_index);
-					break;
 				}
+				break;
 			}
 		}
         }
@@ -98,6 +100,7 @@ static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_
 
 	FillBitmap(pm_bitmap_size, m);
 
+	early_pr_info("Bitmap location is 0x%p-0x%p", bitmap_loc, bitmap_loc + pm_bitmap_size);
 	return;
 }
 
