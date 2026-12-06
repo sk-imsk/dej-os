@@ -1,12 +1,11 @@
-#include <dej/kernel.h>
 #include <limine.h>
-#include <dej/cpu.h>
-#include <hal/recover.h>
-#include <hal/panic.h>
 #include <dej/log.h>
-#include <dej/numbers.h>
+#include <dej/cpu.h>
+#include <hal/panic.h>
+#include <dej/kernel.h>
+#include <hal/recover.h>
 #include "mm/generic.h"
-#include "mm/phys/phys_alloc.h"
+#include <dej/numbers.h>
 
 static const char mod[] = "boot";
 
@@ -39,6 +38,12 @@ volatile struct limine_hhdm_request hhdm_request = {
 	.revision = zero
 };
 
+limine_request
+volatile struct limine_executable_address_request exec_request = {
+	.id = LIMINE_EXECUTABLE_ADDRESS_REQUEST_ID,
+	.revision = zero,
+};
+
 __attribute__((used, section(".limine_requests_start")))
 static volatile uint64_t limine_requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
 
@@ -61,6 +66,12 @@ void check_limine_good(void){
 	if (!hhdm_request.response){
 		HaRecover(LIMINE_RQ_FAILED);
 	}
+	if (!mp_request.response){
+		HaRecover(LIMINE_RQ_FAILED);
+	}
+	if (!exec_request.response){
+		HaRecover(LIMINE_RQ_FAILED);
+	}
 }
 
 extern void kmain(void);
@@ -76,7 +87,8 @@ void kentry(void) {
 
 	early_strlog(mod, "Kernel entered");
 
-	early_mm_init(memmap_request.response, hhdm_request.response);
+
+	early_mm_init(memmap_request.response, hhdm_request.response, exec_request.response);
 
 
 

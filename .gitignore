@@ -3,3 +3,4 @@ build/
 .clangd
 bochslog.txt
 com1.out
+log

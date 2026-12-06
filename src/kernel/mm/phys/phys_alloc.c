@@ -17,8 +17,8 @@ PhysicalAddress AllocPage(void){
 	uint64_t flags;
 	AquireSpinlockIrqsave(&mem_lock, &flags);
 
-	int64_t a = bitmap_get_next(pm_bitmap, pm_bitmap_size, PAGE_USEABLE);
-	if (a < zero){
+	int64_t a = bitmap_get_next(pm_bitmap, pm_bitmap_size * 8, PAGE_USEABLE);
+	if (a <= zero){
 		early_strlog(mod, "System is out of memory");
 		goto exit;
 	}

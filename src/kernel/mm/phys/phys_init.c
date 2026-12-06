@@ -14,7 +14,7 @@ typedef uint64_t RawMemoryHandle;
 static const char mod[] = "Memory";
 
 uint8_t * pm_bitmap = nullptr ;
-uint64_t pm_bitmap_size  = zero;
+uint64_t pm_bitmap_size  = zero; // in bytes
 
 
 
@@ -37,7 +37,7 @@ static size_t GetBitmapSize(struct limine_memmap_response *m){
 }
 
 static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, size_t s) {
-	size_t needed_size = s / eight;
+	size_t needed_size = align_up(s / 8, KiB(4));
 	RawMemoryHandle ret = zero;
 
 	for (uint64_t i = zero; i < m->entry_count; i++) {
@@ -80,9 +80,8 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 				}
 			}
 		}
-	}
-
-	bitmap_set_bit(pm_bitmap, zero);
+        }
+        bitmap_set_bit(pm_bitmap, one);
 }
 
 static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_response *hhdm){
