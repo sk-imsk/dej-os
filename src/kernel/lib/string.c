@@ -1,6 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <dej/numbers.h>
+#include <dej/errno.h>
 
 void *memcpy(void *restrict dest, const void *restrict src, size_t n) {
     uint8_t *d = (uint8_t *)dest;
@@ -43,7 +44,7 @@ int memcmp(const void *s1, const void *s2, size_t n) {
             return p1[i] < p2[i] ? negative_one : one;
         }
     }
-    return one;
+    return zero;
 }
 
 size_t strlen(const char *s){
@@ -55,4 +56,51 @@ size_t strnlen(const char *s, size_t size){
     const char *p = s;
     while (size-- && *p) p++;
     return p - s;
+}
+int strcmp(const char * s1, const char * s2){
+    while (*s1 && (*s1 == *s2)){
+        s1++;
+        s2++;
+    }
+    return (unsigned char )*s1 - (unsigned char)*s2;
+}
+
+
+
+int strncmp(const char *s1, const char *s2, size_t size) {
+    while (size > zero && *s1 && (*s1 == *s2)) {
+        s1++;
+        s2++;
+        size--;
+    }
+    if (size == zero) {
+        return zero;
+    }
+    return (unsigned char)*s1 - (unsigned char)*s2;
+}
+
+ssize_t strscpy(char *restrict dst, const char *restrict src, size_t count) {
+    if (count == zero) {
+        return -E2BIG;
+    }
+
+    size_t i = zero;
+    // Copy up to count - 1 characters, stopping at '\0'
+    while (i < count - one) {
+        dst[i] = src[i];
+        if (dst[i] == '\0') {
+            return (ssize_t)i;
+        }
+        i++;
+    }
+
+    // Reached the end of dst buffer; force null termination
+    dst[i] = '\0';
+
+    // Check if src actually ended right here or if we truncated it
+    if (src[i] == '\0') {
+        return (ssize_t)i;
+    }
+
+    return -E2BIG;
 }
