@@ -80,7 +80,7 @@ int strncmp(const char *s1, const char *s2, size_t size) {
     return (unsigned char)*s1 - (unsigned char)*s2;
 }
 
-int64_t strscpy(char *restrict dst, const char *restrict src, size_t count) {
+ssize_t strscpy(char *restrict dst, const char *restrict src, size_t count) {
     if (count == zero) {
         return -E2BIG;
     }
