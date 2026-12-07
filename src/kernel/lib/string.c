@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <dej/numbers.h>
 #include <dej/errno.h>
+#include <dej/size.h>
 
 void *memcpy(void *restrict dest, const void *restrict src, size_t n) {
     uint8_t *d = (uint8_t *)dest;
