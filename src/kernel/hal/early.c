@@ -10,4 +10,9 @@ void e_logc(char c){
           [port] "d" ((uint16_t)one_thousand_and_sixteen)
     );
 }
+#else
+void e_logc(char c){
+	(void)c;
+	return;
+}
 #endif
