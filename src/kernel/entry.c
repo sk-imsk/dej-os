@@ -1,11 +1,12 @@
 #include <limine.h>
 #include <dej/log.h>
 #include <dej/cpu.h>
-#include <hal/panic.h>
+#include <hal/quit.h>
 #include <dej/kernel.h>
 #include <hal/recover.h>
 #include "mm/generic.h"
 #include <dej/numbers.h>
+#include <hal/init.h>
 
 static const char mod[] = "boot";
 
@@ -86,6 +87,7 @@ void kentry(void) {
 
 
 	early_pr_info("Kernel entered");
+	HaCpuSpinup(true); // true because we r bsp
 	early_mm_init(memmap_request.response, hhdm_request.response, exec_request.response);
 
 
@@ -123,6 +125,7 @@ static void fb_pattern(struct limine_framebuffer *fb) {
 
 [[noreturn]] void kmain(void){
 	fb_pattern(fb_rq.response->framebuffers[0]);
+
 
 	cpu_stop();
 }
