@@ -90,7 +90,7 @@ address_space_t HaGetCurrentSpaceAddress(void) {
     uintptr_t cr3;
     __asm__ volatile("mov %%cr3, %0" : "=r"(cr3));
     address_space_t ret;
-    ret.phys = cr3;
+    ret.phys = cr3 & ADDR_MASK;
     ret.virt = (void *)cr3 + hhdm_offset;
     return ret;
 }

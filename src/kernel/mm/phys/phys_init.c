@@ -47,9 +47,6 @@ static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, si
 
 		if (e->type == LIMINE_MEMMAP_USABLE && e->length >= needed_size) {
 			ret = e->base;
-			// make it so bros cant use it any more
-			e->base += needed_size;
-			e->length -= needed_size;
 			break;
 		}
 	}
@@ -85,7 +82,13 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 			}
 		}
         }
-        bitmap_set_bit(pm_bitmap, one);
+
+	size_t aligned_bitmap_bytes = align_up(size, KiB(four));
+	for (uint64_t off = zero; off < aligned_bitmap_bytes; off += KiB(four)) {
+		uint64_t page_index = (*pm_bitmap + off) / KiB(four);
+		bitmap_clear_bit(pm_bitmap, page_index);
+	}
+        bitmap_set_bit(pm_bitmap, 0);
 }
 
 static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_response *hhdm){

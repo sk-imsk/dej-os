@@ -37,6 +37,7 @@ static inline bool bitmap_get_bit(const uint8_t *map, size_t n) {
     return (map[n / 8] >> (n % 8)) & 1U;
 }
 
+// bool is search for a 1 or 0?
 static inline int64_t bitmap_get_next(const uint8_t *map, size_t total_bits, bool a) {
     size_t total_bytes = (total_bits + 7) / 8;
 

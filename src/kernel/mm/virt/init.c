@@ -11,6 +11,7 @@ extern char __kernel_start[];
 extern char __kernel_end[];
 
 static const char mod[] = "memory";
+static uintptr_t hhd = 0;
 
 // Basically like the main one for the kernel
 static address_space_t kernel_as = {0};
@@ -24,6 +25,7 @@ static void make_kernel_as(struct limine_hhdm_response *hhdm, address_space_t *a
 
 void virtual_init(struct limine_hhdm_response * hhdm, struct limine_executable_address_response *kaddr, struct limine_memmap_response *memmap){
 
+	hhd = hhdm->offset;
 	HaMemoryInit(hhdm);
 	make_kernel_as(hhdm, &kernel_as);
 
@@ -60,10 +62,16 @@ void virtual_init(struct limine_hhdm_response * hhdm, struct limine_executable_a
 			for (uintptr_t phys = base; phys < top; ) {
 				// Use 2 MiB huge pages whenever 2 MiB aligned!
 				if ((phys & 0x1FFFFFULL) == 0 && (top - phys) >= 0x200000ULL) {
-					HaMapPage(&kernel_as, phys + hhdm->offset, phys, flags | HAL_MMU_HUGE);
+					if (!HaMapPage(&kernel_as, phys + hhdm->offset, phys, flags | HAL_MMU_HUGE)){
+						early_strlog(mod, "Failed to create hhdm");
+						HaRecover(NO_MEMORY);
+					}
 					phys += 0x200000ULL;
 				} else {
-					HaMapPage(&kernel_as, phys + hhdm->offset, phys, flags);
+					if (!HaMapPage(&kernel_as, phys + hhdm->offset, phys, flags)) {
+						early_strlog(mod, "Failed to create hhdm");
+						HaRecover(NO_MEMORY);
+					}
 					phys += 0x1000ULL;
 				}
 			}
@@ -72,4 +80,12 @@ void virtual_init(struct limine_hhdm_response * hhdm, struct limine_executable_a
 
 	HaSwitchPageTable(kernel_as);
 	return;
+}
+
+
+void * phys2virt(PhysicalAddress addr){
+	return (void *)addr + hhd;
+}
+PhysicalAddress virt2phys(void *a){
+	return (PhysicalAddress)a - hhd;
 }
