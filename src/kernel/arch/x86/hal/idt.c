@@ -23,6 +23,7 @@ struct [[gnu::packed]] idt_ptr {
 
 extern void load_idt_asm(const struct idt_ptr *ptr);
 extern void isr0_default(void);
+extern void page_fault_stub(void);
 
 void isr0_default_quit(void){
 	HaQuit("Unhandled exception", KERNEL_UNHANDLED_EXCEPTION);
@@ -49,9 +50,11 @@ void idt_init(void) {
         idt_set_gate(i, (uint64_t)isr0_default, 0x08, 0, 0x8E);
     }
 
+    idt_set_gate(0x0E, (uint64_t)page_fault_stub, 0x08, 0, 0x8E);
 
     idt_descriptor.limit = (uint16_t)(sizeof(idt) - 1);
     idt_descriptor.base  = (uint64_t)&idt[0];
 
     load_idt_asm(&idt_descriptor);
+
 }

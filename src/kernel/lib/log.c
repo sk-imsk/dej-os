@@ -138,11 +138,16 @@ void early_vlog(const char * fmt, va_list args){
 
                     case 'X':
                     case 'x':
-                    case 'p':   radix = sixteen; sign = false; number = true;
-                                break;
+                    case 'p': {
+                                    uintptr_t ptr_val = (uintptr_t)va_arg(args, void *);
+                                    _early_logs("0x");
+                                    early_vlogf_unsigned((unsigned long long)ptr_val, sixteen);
+                                    break;
+                                }
 
                     case 'o':   radix = eight; sign = false; number = true;
                                 break;
+
 
                     // ignore invalid spec
                     default:    break;
