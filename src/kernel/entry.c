@@ -8,6 +8,7 @@
 #include <dej/numbers.h>
 #include <hal/init.h>
 #include <dej/slab.h>
+#include <dej/log.h>
 
 static const char mod[] = "boot";
 
@@ -124,13 +125,10 @@ static void fb_pattern(struct limine_framebuffer *fb) {
     }
 }
 
-
+extern void dump_messages(void);
 [[noreturn]] void kmain(void){
 	fb_pattern(fb_rq.response->framebuffers[0]);
 
-
-#include <dej/log.h>
-	log_warn("Yo bro not working");
 
 	cpu_stop();
 }

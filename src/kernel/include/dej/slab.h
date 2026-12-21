@@ -2,7 +2,7 @@
 #include <dej/kernel.h>
 
 void slab_init(void);
-void * allock(size_t size, uint16_t flags);
+[[nodiscard("Hey bro do u want the memory or nah?")]] void * allock(size_t size, uint16_t flags);
 void freek(void * ptr);
 
 #define ALLOC_KERNEL 0

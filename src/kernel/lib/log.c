@@ -1,7 +1,8 @@
 #include <dej/kernel.h>
 #include <dej/lock.h>
 #include <dej/numbers.h>
-#include <stdarg.h>
+#include <dej/string.h>
+#include <dej/size.h>
 #include "../hal/early.h"
 
 /*
@@ -204,23 +205,7 @@ void early_vlog(const char * fmt, va_list args){
 }
 
 
-// will make real later
-void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...){
-	e_logc('[');
-	_early_logs(mod);
-	_early_logs("] ");
 
-	e_logc((char)level + '0');
-	e_logc(' ');
-
-	va_list args;
-
-	va_start(args, msg);
-	early_vlog(msg, args);
-	va_end(args);
-
-	e_logc('\n');
-}
 void early_strlog(const char *restrict mod, const char *restrict msg){
 
 	e_logc('[');
@@ -243,4 +228,53 @@ void early_fstrlog(const char *restrict mod, const char *restrict msg, ...){
 	va_end(args);
 
 	e_logc('\n');
+}
+
+
+typedef struct {
+	char message[KiB(1)];
+	char time[9]; // ex 10:23.32
+	int level;
+}good_t;
+
+
+#define LOG_CAP 1024u
+static good_t good_messages[LOG_CAP] = {0};
+atomic_uint_least32_t next_message = 0;
+
+//
+// like the real log function (use the macros bc of the levels ahh)
+//
+//
+void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...){
+
+	uint_least32_t ticket = atomic_fetch_add_explicit(&next_message, 1, memory_order_relaxed);
+	good_t *dst = &good_messages[ticket & (LOG_CAP - 1u)]; /* LOG_CAP = 1024u */
+
+	dst->level = level;
+	memcpy(dst->time, "01:34.01", 9);
+
+	int off = snprintf(dst->message, sizeof(dst->message), "[%s:%u] ", mod, (unsigned)level);
+	if (off < 0) {
+    		off = 0;
+      		dst->message[0] = '\0';
+	}
+
+	if ((size_t)off < sizeof(dst->message)) {
+    		va_list arg;
+      		va_start(arg, msg);
+        	int sn = vsnprintf(dst->message + off, sizeof(dst->message) - (size_t)off, msg, arg);
+         	va_end(arg);
+
+         	if (sn < 0) {
+         		dst->message[off] = '\0';
+          	}
+	}
+}
+
+
+void dump_messages(void){
+	for (uint32_t i = 0; i < next_message; i++){
+		early_fstrlog("", "Message %s level %i",good_messages[i].message, good_messages[i].level);
+	}
 }

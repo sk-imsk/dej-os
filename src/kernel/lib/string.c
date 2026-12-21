@@ -3,6 +3,7 @@
 #include <dej/numbers.h>
 #include <dej/errno.h>
 #include <dej/size.h>
+#include <dej/kernel.h>
 
 void *memcpy(void *restrict dest, const void *restrict src, size_t n) {
     uint8_t *d = (uint8_t *)dest;
@@ -104,4 +105,276 @@ ssize_t strscpy(char *restrict dst, const char *restrict src, size_t count) {
     }
 
     return -E2BIG;
+}
+
+
+
+static const char fmt_hex_chars[] = "0123456789abcdef";
+
+enum fmt_state
+{
+    FMT_STATE_NORMAL = 0,
+    FMT_STATE_LENGTH,
+    FMT_STATE_LENGTH_SHORT,
+    FMT_STATE_LENGTH_LONG,
+    FMT_STATE_SPEC
+};
+
+enum fmt_length
+{
+    FMT_LEN_DEFAULT = 0,
+    FMT_LEN_HH,
+    FMT_LEN_H,
+    FMT_LEN_L,
+    FMT_LEN_LL
+};
+
+struct fmt_sink
+{
+    char *buf;
+    size_t cap;   /* total buffer size passed to snprintf */
+    size_t count; /* total chars that would be written (excluding '\0') */
+};
+
+static void fmt_putc(struct fmt_sink *sink, char c)
+{
+    if (sink->buf != NULL && sink->cap > 0 && sink->count < sink->cap - 1)
+    {
+        sink->buf[sink->count] = c;
+    }
+    sink->count++;
+}
+
+static void fmt_puts(struct fmt_sink *sink, const char *s)
+{
+    if (s == NULL)
+    {
+        s = "(null)";
+    }
+    while (*s)
+    {
+        fmt_putc(sink, *s++);
+    }
+}
+
+static void fmt_unsigned(struct fmt_sink *sink, unsigned long long number, int radix)
+{
+    char buffer[65];
+    int pos = 0;
+
+    do
+    {
+        unsigned long long rem = number % (unsigned long long)radix;
+        number /= (unsigned long long)radix;
+        buffer[pos++] = fmt_hex_chars[rem];
+    } while (number > 0);
+
+    while (--pos >= 0)
+    {
+        fmt_putc(sink, buffer[pos]);
+    }
+}
+
+static void fmt_signed(struct fmt_sink *sink, long long number, int radix)
+{
+    if (number < 0)
+    {
+        fmt_putc(sink, '-');
+        unsigned long long mag = 0ULL - (unsigned long long)number;
+        fmt_unsigned(sink, mag, radix);
+    }
+    else
+    {
+        fmt_unsigned(sink, (unsigned long long)number, radix);
+    }
+}
+
+int vsnprintf(char *buf, size_t size, const char *fmt, va_list args)
+{
+    struct fmt_sink sink = {
+        .buf = buf,
+        .cap = size,
+        .count = 0,
+    };
+
+    enum fmt_state state = FMT_STATE_NORMAL;
+    enum fmt_length length = FMT_LEN_DEFAULT;
+    int radix = 10;
+    bool sign = false;
+    bool number = false;
+
+    while (*fmt)
+    {
+        switch (state)
+        {
+            case FMT_STATE_NORMAL:
+                switch (*fmt)
+                {
+                    case '%':
+                        state = FMT_STATE_LENGTH;
+                        break;
+                    default:
+                        fmt_putc(&sink, *fmt);
+                        break;
+                }
+                break;
+
+            case FMT_STATE_LENGTH:
+                switch (*fmt)
+                {
+                    case 'h':
+                        length = FMT_LEN_H;
+                        state = FMT_STATE_LENGTH_SHORT;
+                        break;
+                    case 'l':
+                        length = FMT_LEN_L;
+                        state = FMT_STATE_LENGTH_LONG;
+                        break;
+                    default:
+                        goto fmt_parse_spec;
+                }
+                break;
+
+            case FMT_STATE_LENGTH_SHORT:
+                if (*fmt == 'h')
+                {
+                    length = FMT_LEN_HH;
+                    state = FMT_STATE_SPEC;
+                }
+                else
+                {
+                    goto fmt_parse_spec;
+                }
+                break;
+
+            case FMT_STATE_LENGTH_LONG:
+                if (*fmt == 'l')
+                {
+                    length = FMT_LEN_LL;
+                    state = FMT_STATE_SPEC;
+                }
+                else
+                {
+                    goto fmt_parse_spec;
+                }
+                break;
+
+            case FMT_STATE_SPEC:
+            fmt_parse_spec:
+                switch (*fmt)
+                {
+                    case 'c':
+                        fmt_putc(&sink, (char)va_arg(args, int));
+                        break;
+
+                    case 's':
+                        fmt_puts(&sink, va_arg(args, const char *));
+                        break;
+
+                    case '%':
+                        fmt_putc(&sink, '%');
+                        break;
+
+                    case 'd':
+                    case 'i':
+                        radix = 10;
+                        sign = true;
+                        number = true;
+                        break;
+
+                    case 'u':
+                        radix = 10;
+                        sign = false;
+                        number = true;
+                        break;
+
+                    case 'X':
+                    case 'x':
+                    case 'p':
+                    {
+                        uintptr_t ptr_val = (uintptr_t)va_arg(args, void *);
+                        fmt_puts(&sink, "0x");
+                        fmt_unsigned(&sink, (unsigned long long)ptr_val, 16);
+                        break;
+                    }
+
+                    case 'o':
+                        radix = 8;
+                        sign = false;
+                        number = true;
+                        break;
+
+                    default:
+                        break;
+                }
+
+                if (number)
+                {
+                    if (sign)
+                    {
+                        switch (length)
+                        {
+                            case FMT_LEN_HH:
+                            case FMT_LEN_H:
+                            case FMT_LEN_DEFAULT:
+                                fmt_signed(&sink, va_arg(args, int), radix);
+                                break;
+
+                            case FMT_LEN_L:
+                                fmt_signed(&sink, va_arg(args, long), radix);
+                                break;
+
+                            case FMT_LEN_LL:
+                                fmt_signed(&sink, va_arg(args, long long), radix);
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        switch (length)
+                        {
+                            case FMT_LEN_HH:
+                            case FMT_LEN_H:
+                            case FMT_LEN_DEFAULT:
+                                fmt_unsigned(&sink, va_arg(args, unsigned int), radix);
+                                break;
+
+                            case FMT_LEN_L:
+                                fmt_unsigned(&sink, va_arg(args, unsigned long), radix);
+                                break;
+
+                            case FMT_LEN_LL:
+                                fmt_unsigned(&sink, va_arg(args, unsigned long long), radix);
+                                break;
+                        }
+                    }
+                }
+
+                state = FMT_STATE_NORMAL;
+                length = FMT_LEN_DEFAULT;
+                radix = 10;
+                sign = false;
+                number = false;
+                break;
+        }
+
+        fmt++;
+    }
+
+    if (sink.buf != NULL && sink.cap > 0)
+    {
+        size_t term = (sink.count < sink.cap - 1) ? sink.count : (sink.cap - 1);
+        sink.buf[term] = '\0';
+    }
+
+    return (int)sink.count;
+}
+
+int snprintf(char *buf, size_t size, const char *fmt, ...)
+{
+    va_list args;
+    va_start(args, fmt);
+    int ret = vsnprintf(buf, size, fmt, args);
+    va_end(args);
+    return ret;
 }

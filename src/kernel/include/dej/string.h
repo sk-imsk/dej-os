@@ -15,3 +15,6 @@ size_t strnlen(const char *s, size_t size);
 ssize_t strscpy(char *dest, const char *src, size_t buf_size);
 int    strcmp (const char * s1, const char * s2);
 int    strncmp(const char * s1, const char * s2, size_t size);
+[[gnu::format(printf, 3, 4)]]
+int snprintf(char *restrict buf, size_t maxlen, const char *restrict format, ...);
+int vsnprintf(char *restrict buf, size_t maxlen, const char *restrict format, va_list);
