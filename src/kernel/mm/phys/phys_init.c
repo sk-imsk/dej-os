@@ -68,7 +68,7 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m, RawMemor
 
 		switch (e->type){
 			case LIMINE_MEMMAP_BAD_MEMORY: {
-				early_fstrlog(mod, "Bad memory at 0x%x-0x%x", e->base, e->base + e->length);
+				early_fstrlog(mod, "Bad memory at %x-%x", e->base, e->base + e->length);
 				break;
 			}
 			case LIMINE_MEMMAP_USABLE: {
@@ -102,7 +102,7 @@ static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_
 
 	FillBitmap(pm_bitmap_size, m, bitmap_loc);
 
-	early_pr_info("Bitmap location is 0x%p-0x%p", bitmap_loc, bitmap_loc + pm_bitmap_size);
+	early_pr_info("Bitmap location is %p-%p", bitmap_loc, bitmap_loc + pm_bitmap_size);
 	return;
 }
 

@@ -124,7 +124,7 @@ void freek(void *ptr) {
 			size_t offset = (size_t)(addr - base);
 
 			if (offset % slot_size != 0) {
-				early_pr_info("freek: unaligned pointer %p", ptr);
+				log_error("freek: unaligned pointer %p", ptr);
 				return;
 			}
 
@@ -134,7 +134,7 @@ void freek(void *ptr) {
 
 			if (!bitmap_get_bit((uint8_t *)slab[i]->bmp, slot)) {
 				release_spinlock(&slab_locks[i]);
-				early_pr_info("freek: double free at %p (slab %d, slot %llu)",
+				log_error("freek: double free at %p (slab %d, slot %llu)",
 				              ptr, i, (unsigned long long)slot);
 				return;
 			}
@@ -145,5 +145,5 @@ void freek(void *ptr) {
 		}
 	}
 
-	early_fstrlog(mod, "freek: pointer %p outside slab ranges", ptr);
+	log_error(mod, "freek: pointer %p outside slab ranges", ptr);
 }

@@ -41,7 +41,7 @@ void page_fault_handler(struct page_fault_frame *f){
       	bool rsvd    = (f->err_code & (1ULL << 3)) != 0;
       	bool fetch   = (f->err_code & (1ULL << 4)) != 0;
 
-       early_pr_info("#PF CR2=%p RIP=%p ERR=0x%llu (P=%d W=%d U=%d RSVD=%d I/D=%d)",
+       log_error("#PF CR2=%p RIP=%p ERR=0x%llu (P=%d W=%d U=%d RSVD=%d I/D=%d)",
                (void *)cr2,
                (void *)f->rip,
                (unsigned long long)f->err_code,

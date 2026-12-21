@@ -204,8 +204,23 @@ void early_vlog(const char * fmt, va_list args){
 }
 
 
+// will make real later
+void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...){
+	e_logc('[');
+	_early_logs(mod);
+	_early_logs("] ");
 
-void fstrlog(const char *restrict mod, const char *restrict msg, ...);
+	e_logc((char)level + '0');
+	e_logc(' ');
+
+	va_list args;
+
+	va_start(args, msg);
+	early_vlog(msg, args);
+	va_end(args);
+
+	e_logc('\n');
+}
 void early_strlog(const char *restrict mod, const char *restrict msg){
 
 	e_logc('[');

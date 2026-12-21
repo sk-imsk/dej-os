@@ -21,7 +21,7 @@ _start:
 
 	int64_t a = bitmap_get_next(pm_bitmap, pm_bitmap_size * 8, PAGE_USEABLE);
 	if (a < zero){
-		early_strlog(mod, "System is out of memory");
+		log_crit(mod, "System is out of memory");	// but lowk this is not the spot to handle errors
 		goto exit;
 	}
 	if (unlikely(a == 0)) {

@@ -119,7 +119,7 @@ static void fb_pattern(struct limine_framebuffer *fb) {
         for (size_t x = 0; x < fb->width; x++) {
             uint8_t nX = x * 255 / fb->width;
             uint8_t nY = y * 255 / fb->height;
-            fb_ptr[y * (fb->pitch / 4) + x] = fb_pixel(fb, 0, nY, nX);
+            fb_ptr[y * (fb->pitch / 4) + x] = fb_pixel(fb, nX, nX, nY);
         }
     }
 }
@@ -129,6 +129,8 @@ static void fb_pattern(struct limine_framebuffer *fb) {
 	fb_pattern(fb_rq.response->framebuffers[0]);
 
 
+#include <dej/log.h>
+	log_warn("Yo bro not working");
 
 	cpu_stop();
 }
