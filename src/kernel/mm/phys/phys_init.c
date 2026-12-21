@@ -58,7 +58,7 @@ static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, si
 	return ret;
 }
 
-static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
+static void FillBitmap(uint64_t size, struct limine_memmap_response *m, RawMemoryHandle bitmap_loc){
 	if (size == zero){
 		HaRecover(zero);
 	}
@@ -83,12 +83,11 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m){
 		}
         }
 
-	size_t aligned_bitmap_bytes = align_up(size, KiB(four));
-	for (uint64_t off = zero; off < aligned_bitmap_bytes; off += KiB(four)) {
-		uint64_t page_index = (*pm_bitmap + off) / KiB(four);
-		bitmap_clear_bit(pm_bitmap, page_index);
+	size_t aligned_bitmap_bytes = align_up(size, KiB(4));
+	for (uint64_t off = 0; off < aligned_bitmap_bytes; off += KiB(4)) {
+		uint64_t page_index = (bitmap_loc + off) / KiB(4);
+		bitmap_set_bit(pm_bitmap, page_index);
 	}
-        bitmap_set_bit(pm_bitmap, 0);
 }
 
 static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_response *hhdm){
@@ -101,7 +100,7 @@ static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_
 
 	clear_bitmap(pm_bitmap, pm_bitmap_size, true);
 
-	FillBitmap(pm_bitmap_size, m);
+	FillBitmap(pm_bitmap_size, m, bitmap_loc);
 
 	early_pr_info("Bitmap location is 0x%p-0x%p", bitmap_loc, bitmap_loc + pm_bitmap_size);
 	return;
