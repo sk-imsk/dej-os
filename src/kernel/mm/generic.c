@@ -13,6 +13,7 @@ void early_mm_init(struct limine_memmap_response * m, struct limine_hhdm_respons
 
 	phys_init(m, hhdm);
 
+
 	virtual_init(hhdm, kaddr, m);
 
 	slab_init();

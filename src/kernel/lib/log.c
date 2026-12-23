@@ -230,15 +230,17 @@ void early_fstrlog(const char *restrict mod, const char *restrict msg, ...){
 	e_logc('\n');
 }
 
+#define LOG_CAP 512
+#define LOG_MSG_MAX 192u
 
 typedef struct {
-	char message[KiB(1)];
-	char time[9]; // ex 10:23.32
-	int level;
+	int64_t time;		// utc
+	uint8_t level;
+	char message[LOG_MSG_MAX];
 }good_t;
 
 
-#define LOG_CAP 1024u
+
 static good_t good_messages[LOG_CAP] = {0};
 atomic_uint_least32_t next_message = 0;
 
@@ -252,7 +254,7 @@ void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, 
 	good_t *dst = &good_messages[ticket & (LOG_CAP - 1u)]; /* LOG_CAP = 1024u */
 
 	dst->level = level;
-	memcpy(dst->time, "01:34.01", 9);
+	dst->time = 1810382400;
 
 	int off = snprintf(dst->message, sizeof(dst->message), "[%s:%u] ", mod, (unsigned)level);
 	if (off < 0) {
@@ -275,6 +277,6 @@ void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, 
 
 void dump_messages(void){
 	for (uint32_t i = 0; i < next_message; i++){
-		early_fstrlog("", "Message %s level %i",good_messages[i].message, good_messages[i].level);
+		early_fstrlog("", "Message %s level %i at utc time %lli",good_messages[i].message, good_messages[i].level, good_messages[i].time);
 	}
 }

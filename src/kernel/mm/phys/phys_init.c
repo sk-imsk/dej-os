@@ -8,7 +8,7 @@
 #include <dej/bitmap.h>
 #include "phys_generic.h"
 #include "bmp.h"
-
+#include <dej/taint.h>
 #include <dej/log.h>
 typedef uint64_t RawMemoryHandle;
 
@@ -107,7 +107,35 @@ static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_
 }
 
 
+
+static uint64_t CountInstalledRamBytes(struct limine_memmap_response *m) {
+	uint64_t total = zero;
+
+	for (uint64_t i = zero; i < m->entry_count; i++) {
+		struct limine_memmap_entry *e = m->entries[i];
+
+		switch (e->type) {
+			case LIMINE_MEMMAP_USABLE:
+			case LIMINE_MEMMAP_BOOTLOADER_RECLAIMABLE:
+			case LIMINE_MEMMAP_EXECUTABLE_AND_MODULES:
+			case LIMINE_MEMMAP_ACPI_RECLAIMABLE:
+				total += e->length;
+				break;
+			default:
+				break;
+		}
+	}
+
+	return total;
+}
+
 void phys_init(struct limine_memmap_response *m, struct limine_hhdm_response *hhdm){
+
+	uint64_t total_ram = CountInstalledRamBytes(m);
+	if (total_ram < MB(3508)){
+		SetKernelTaint(TAINT_UNSUPPORTED_HW, "Machine has less than 4 GB of ram");
+		early_pr_info("Machine has %llu MB of ram less than required 4 GB", total_ram / (1000 * 1000));
+	}
 
 	GenerateBitmap(m, hhdm);
 
