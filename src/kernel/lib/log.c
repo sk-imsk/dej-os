@@ -216,6 +216,7 @@ void early_strlog(const char *restrict mod, const char *restrict msg){
 	e_logc('\n');
 
 }
+__attribute__((format(printf, 2, 3)))
 void early_fstrlog(const char *restrict mod, const char *restrict msg, ...){
 	e_logc('[');
 	_early_logs(mod);
@@ -248,7 +249,7 @@ atomic_uint_least32_t next_message = 0;
 // like the real log function (use the macros bc of the levels ahh)
 //
 //
-void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...){
+__attribute__((format(printf, 3, 4))) void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...){
 
 	uint_least32_t ticket = atomic_fetch_add_explicit(&next_message, 1, memory_order_relaxed);
 	good_t *dst = &good_messages[ticket & (LOG_CAP - 1u)]; /* LOG_CAP = 1024u */
@@ -277,6 +278,6 @@ void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, 
 
 void dump_messages(void){
 	for (uint32_t i = 0; i < next_message; i++){
-		early_fstrlog("", "Message %s level %i at utc time %lli",good_messages[i].message, good_messages[i].level, good_messages[i].time);
+		early_fstrlog("", "Message %s level %i at utc time %li",good_messages[i].message, good_messages[i].level, good_messages[i].time);
 	}
 }

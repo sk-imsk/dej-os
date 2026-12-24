@@ -9,9 +9,9 @@
 
 
 
-void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...);
+__attribute__((format(printf, 3, 4))) void fstrlog(const char *restrict mod, uint8_t level, const char *restrict msg, ...);
 void early_strlog(const char *restrict mod, const char *restrict msg);
-void early_fstrlog(const char *restrict mod, const char *restrict msg, ...);
+__attribute__((format(printf, 2, 3))) void early_fstrlog(const char *restrict mod, const char *restrict msg, ...);
 
 
 #define early_pr_info(msg, ...) early_fstrlog(mod, msg, ##__VA_ARGS__)

@@ -145,5 +145,5 @@ void freek(void *ptr) {
 		}
 	}
 
-	log_error(mod, "freek: pointer %p outside slab ranges", ptr);
+	log_error("freek: pointer %p outside slab ranges", ptr);
 }

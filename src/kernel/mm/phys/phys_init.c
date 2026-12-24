@@ -52,7 +52,7 @@ static RawMemoryHandle AllocateBitmapMemory(struct limine_memmap_response *m, si
 	}
 
 	if (ret == zero){
-		early_fstrlog(mod, "No available contigious memory block that the memory bitmap size %u can be allocated to", needed_size);
+		early_fstrlog(mod, "No available contigious memory block that the memory bitmap size %zu can be allocated to", needed_size);
 		HaRecover(NO_MEMORY);
 	}
 	return ret;
@@ -68,7 +68,7 @@ static void FillBitmap(uint64_t size, struct limine_memmap_response *m, RawMemor
 
 		switch (e->type){
 			case LIMINE_MEMMAP_BAD_MEMORY: {
-				early_fstrlog(mod, "Bad memory at %x-%x", e->base, e->base + e->length);
+				early_fstrlog(mod, "Bad memory at %lx-%lx", e->base, e->base + e->length);
 				break;
 			}
 			case LIMINE_MEMMAP_USABLE: {
@@ -102,7 +102,7 @@ static void GenerateBitmap(struct limine_memmap_response *m, struct limine_hhdm_
 
 	FillBitmap(pm_bitmap_size, m, bitmap_loc);
 
-	early_pr_info("Bitmap location is %p-%p", bitmap_loc, bitmap_loc + pm_bitmap_size);
+	early_pr_info("Bitmap location is %lx-%lx", bitmap_loc, bitmap_loc + pm_bitmap_size);
 	return;
 }
 
@@ -134,7 +134,7 @@ void phys_init(struct limine_memmap_response *m, struct limine_hhdm_response *hh
 	uint64_t total_ram = CountInstalledRamBytes(m);
 	if (total_ram < MB(3508)){
 		SetKernelTaint(TAINT_UNSUPPORTED_HW, "Machine has less than 4 GB of ram");
-		early_pr_info("Machine has %llu MB of ram less than required 4 GB", total_ram / (1000 * 1000));
+		early_pr_info("Machine has %lu MB of ram less than required 4 GB", total_ram / (1000 * 1000));
 	}
 
 	GenerateBitmap(m, hhdm);
