@@ -90,6 +90,13 @@ void kentry(void) {
 	early_pr_info("Kernel entered");
 	HaCpuSpinup(true); // true because we r bsp
 	early_mm_init(memmap_request.response, hhdm_request.response, exec_request.response);
+	/*
+	 * We will use framebuffer 0 because like the user isnt here to choose
+	 * So choose for them lol
+	 */
+	if (fb_rq.response->framebuffer_count == 0){
+		HaRecover(NO_IO);	// bc we need a framebuffer
+	}
 	HaPrintLoadingScreen(fb_rq.response->framebuffers[0]);
 
 
