@@ -3,7 +3,7 @@ KERNEL_DIR := $(ROOT_DIR)/src/kernel
 
 ASM := nasm
 CC := clang
-CCFLAGS := -Werror -ffreestanding -fno-stack-protector -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-builtin -fno-omit-frame-pointer -mno-red-zone -m64 -mcmodel=kernel -std=gnu23 -g2 -mrdrnd -Wall -Wextra  -O2 -mno-sse -I$(ROOT_DIR)/src/kernel/include -I$(ROOT_DIR)/src/kernel/arch -mgeneral-regs-only  -D__RC__
+CCFLAGS := -Werror -ffreestanding -fno-stack-protector -fno-pie -fno-asynchronous-unwind-tables -fno-unwind-tables -fno-builtin -fno-omit-frame-pointer -mno-red-zone -m64 -mcmodel=kernel -std=gnu23 -g2 -mrdrnd -Wall -Wextra  -O2 -mno-sse -mno-sse2 -mno-mmx -mno-avx -mgeneral-regs-only -I$(ROOT_DIR)/src/kernel/include -I$(ROOT_DIR)/src/kernel/arch -mgeneral-regs-only  -D__RC__
 # bro too many args bro
 LD := ld.lld
 
