@@ -18,6 +18,8 @@ static uint32_t fb_pixel(struct limine_framebuffer *fb, uint8_t red, uint8_t gre
          | fb_channel(blue, fb->blue_mask_size, fb->blue_mask_shift);
 }
 
+
+
 #define LOAD_IMG_W 256
 #define LOAD_IMG_H 256
 
@@ -25,8 +27,12 @@ static const uint8_t load_img[] = {
 	#embed "loading_screen.bin"
 };
 
+struct limine_framebuffer *g_framebuffer = {0};
+
+
 
 void HaPrintLoadingScreen(struct limine_framebuffer *framebuffer) {
+	g_framebuffer = framebuffer;
     	if (!framebuffer || framebuffer->bpp != 32) {
         	log_error("Hey framebuffer is wrong");
          	return;

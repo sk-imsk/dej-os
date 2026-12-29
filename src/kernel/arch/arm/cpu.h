@@ -1,3 +1,5 @@
+//arch/arm/cpu.h
+
 static inline __attribute__((noreturn)) void cpu_stop(void){
     while (1) __asm__ volatile ("hlt");
 }

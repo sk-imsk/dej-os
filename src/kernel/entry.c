@@ -5,46 +5,50 @@
 #include <dej/kernel.h>
 #include <hal/recover.h>
 #include "mm/generic.h"
-#include <dej/numbers.h>
 #include <hal/init.h>
 #include <dej/slab.h>
-#include <dej/log.h>
 
 static const char mod[] = "boot";
 
 #define limine_request __attribute__((used, section(".limine_requests")))
 
 limine_request
-volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(six);
+volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
 
 limine_request
 volatile struct limine_mp_request mp_request = {
     .id = LIMINE_MP_REQUEST_ID,
-    .revision = one
+    .revision = 1
 };
 
 limine_request
 volatile struct limine_framebuffer_request fb_rq = {
 	.id = LIMINE_FRAMEBUFFER_REQUEST_ID,
-	.revision = zero
+	.revision = 0
 };
 
 limine_request
 volatile struct limine_memmap_request memmap_request = {
 	.id = LIMINE_MEMMAP_REQUEST_ID,
-	.revision = zero
+	.revision = 0
 };
 
 limine_request
 volatile struct limine_hhdm_request hhdm_request = {
 	.id = LIMINE_HHDM_REQUEST_ID,
-	.revision = zero
+	.revision = 0
 };
 
 limine_request
 volatile struct limine_executable_address_request exec_request = {
 	.id = LIMINE_EXECUTABLE_ADDRESS_REQUEST_ID,
-	.revision = zero,
+	.revision = 0,
+};
+
+limine_request
+volatile struct limine_module_request mod_request = {
+	.id = LIMINE_MODULE_REQUEST_ID,
+	.revision = 0
 };
 
 __attribute__((used, section(".limine_requests_start")))
@@ -75,8 +79,12 @@ void check_limine_good(void){
 	if (!exec_request.response){
 		HaRecover(LIMINE_RQ_FAILED);
 	}
+	if (!mod_request.response){
+		HaRecover(LIMINE_RQ_FAILED);
+	}
 }
 
+extern void init(struct limine_module_response *re_response, struct limine_memmap_response * m, struct limine_framebuffer_response * fb);
 extern void kmain(void);
 
 void kentry(void) {
@@ -86,7 +94,7 @@ void kentry(void) {
 	}
 
 	check_limine_good();
-
+	init(mod_request.response, memmap_request.response, fb_rq.response);		// DO NOT TOUCH
 	early_pr_info("Kernel entered");
 	HaCpuSpinup(true); // true because we r bsp
 	early_mm_init(memmap_request.response, hhdm_request.response, exec_request.response);
@@ -101,6 +109,7 @@ void kentry(void) {
 
 
 
+
 	cpu_enable_interrupts();
 
 
@@ -109,7 +118,6 @@ void kentry(void) {
 }
 
 
-extern void dump_messages(void);
 [[noreturn]] void kmain(void){
 
 

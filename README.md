@@ -10,7 +10,7 @@ things you need make, limine, llvm compiler or like gcc compiler ig and linker
 
 # Building
 
-Use make to build, ninja is there but it is very buggy and work is being done on it
+Use make to build bro just run make there is no config or bs yet
 
 
 

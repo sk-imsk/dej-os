@@ -1,5 +1,7 @@
 #include <dej/kernel.h>
 #include <hal/quit.h>
+#include <dej/log.h>
+#include <dej/cpu.h>
 
 
 struct [[gnu::packed]] idt_entry {
@@ -26,7 +28,11 @@ extern void isr0_default(void);
 extern void page_fault_stub(void);
 
 void isr0_default_quit(void){
-	HaQuit("Unhandled exception", KERNEL_UNHANDLED_EXCEPTION);
+
+	early_strlog("idt", "Hey bro we cooked");
+
+
+	//HaQuit("Unhandled exception", KERNEL_UNHANDLED_EXCEPTION);
 }
 
 static struct idt_entry idt[256];

@@ -11,8 +11,7 @@ void e_logc(char c){
     );
 }
 #else
-void e_logc(char c){
-	(void)c;
-	return;
-}
+
+#define e_logc(c)
+
 #endif

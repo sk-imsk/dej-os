@@ -14,6 +14,7 @@ MNT := $(BUILD_DIR)/mnt
 
 ARCH ?= x86
 
+RE_BIN := $(BUILD_DIR)/re/re
 
 .PHONY: all clean $(SUBDIRS)
 
@@ -31,8 +32,7 @@ programs:
 
 image: $(IMAGE)
 
-$(IMAGE): kernel $(ROOT_DIR)/limine.conf
-
+$(IMAGE): kernel re $(ROOT_DIR)/limine.conf
 	rm -f $@
 
 	dd if=/dev/zero of=$@ bs=1M count=64
@@ -55,6 +55,7 @@ $(IMAGE): kernel $(ROOT_DIR)/limine.conf
 	sudo cp $(KERNEL) $(MNT)/boot/kernel.elf
 	sudo cp limine.conf $(MNT)/limine.conf
 	sudo cp $(LIMINE_DIR)/bin/limine-bios.sys $(MNT)/boot/limine/limine-bios.sys
+	sudo cp $(RE_BIN) $(MNT)/boot/re
 
 
 	sudo mkdir -p $(MNT)/EFI/BOOT
